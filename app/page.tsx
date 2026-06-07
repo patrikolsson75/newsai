@@ -5,7 +5,7 @@ import { NewsCard } from "@/components/NewsCard";
 import { LongReadCard } from "@/components/LongReadCard";
 import { Section } from "@/components/Section";
 import { RefreshButton } from "@/components/RefreshButton";
-import { formatDateTime, formatRelativeTime } from "@/lib/utils";
+import { formatRelativeTime } from "@/lib/utils";
 import type { StoryCluster } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +20,6 @@ export default async function Home() {
     ),
     usingMockData ? Promise.resolve(null) : getLastFetchTime(),
   ]);
-  const updatedAt = formatDateTime(new Date());
-
   // "Läget just nu" = top-ranked cluster per category (excluding long-reads)
   const topClusterIds = new Set<string>();
   const topClusters: StoryCluster[] = [];
@@ -40,38 +38,23 @@ export default async function Home() {
     <div className="min-h-screen bg-stone-50">
       {/* Header */}
       <header className="bg-white border-b border-stone-200 sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-bold text-stone-900 tracking-tight">
-              Morgonöversikt
-            </h1>
-            <p className="text-xs text-stone-400 mt-0.5">
-              Din personliga nyhetsöversikt
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
+        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+          <h1 className="text-base font-bold text-stone-900 tracking-tight shrink-0">
+            Morgonöversikt
+          </h1>
+          <div className="flex items-center gap-2">
+            {lastFetch && (
+              <span className="hidden sm:block text-xs text-stone-400 whitespace-nowrap">
+                {formatRelativeTime(lastFetch.toISOString())}
+              </span>
+            )}
+            {!usingMockData && <RefreshButton />}
             <a
               href="/settings"
-              className="text-xs text-stone-400 hover:text-stone-700 border border-stone-200 hover:border-stone-400 px-2.5 py-1 rounded-sm transition-colors"
+              className="text-xs text-stone-400 hover:text-stone-700 border border-stone-200 hover:border-stone-400 px-2.5 py-1.5 rounded-sm transition-colors whitespace-nowrap"
             >
-              Inställningar
+              ⚙ Inställningar
             </a>
-            {!usingMockData && <RefreshButton />}
-            <div className="text-right">
-              {lastFetch ? (
-                <>
-                  <p className="text-xs text-stone-400">Senast hämtad</p>
-                  <p className="text-xs font-medium text-stone-500">
-                    {formatRelativeTime(lastFetch.toISOString())}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="text-xs text-stone-400">Uppdaterad</p>
-                  <p className="text-xs font-medium text-stone-500">{updatedAt}</p>
-                </>
-              )}
-            </div>
           </div>
         </div>
       </header>
@@ -116,7 +99,7 @@ export default async function Home() {
         </div>
       )}
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <main className="max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
 
         {/* Läget just nu — best cluster from each category */}
         <Section

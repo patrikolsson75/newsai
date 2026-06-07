@@ -514,18 +514,6 @@ function CategoryCard({
             </div>
           </div>
 
-          {/* whyItMatters template */}
-          <div>
-            <label className="text-xs font-medium text-stone-500 block mb-1">
-              Standardtext "Varför det spelar roll"
-            </label>
-            <input
-              value={cat.whyItMattersTemplate}
-              onChange={(e) => onUpdate({ whyItMattersTemplate: e.target.value })}
-              className="w-full border border-stone-200 rounded-sm px-2.5 py-1.5 text-sm text-stone-800 focus:outline-none focus:border-stone-400"
-            />
-          </div>
-
         </div>
       )}
     </div>
