@@ -4,6 +4,7 @@ import { getCategories } from "@/lib/settingsDb";
 import { NewsCard } from "@/components/NewsCard";
 import { LongReadCard } from "@/components/LongReadCard";
 import { Section } from "@/components/Section";
+import { SpoilerSection } from "@/components/SpoilerSection";
 import { RefreshButton } from "@/components/RefreshButton";
 import { formatRelativeTime } from "@/lib/utils";
 import type { StoryCluster } from "@/lib/types";
@@ -26,9 +27,9 @@ export default async function Home() {
 
   for (const cat of userCategories) {
     if (cat.id === "long-reads") continue;
+    if (cat.sensitive) continue; // skip spoiler-protected categories in the top section
     const catClusters = clusters.filter((c) => c.category === cat.id);
     if (catClusters.length > 0) {
-      // Already ranked by totalScore from getNewsClusters → first is best
       topClusters.push(catClusters[0]);
       topClusterIds.add(catClusters[0].id);
     }
@@ -129,32 +130,46 @@ export default async function Home() {
 
         {/* Dynamic category sections — remaining clusters (top already shown above) */}
         {userCategories.map((cat) => {
-          const remaining = clusters.filter(
-            (c) => c.category === cat.id && !topClusterIds.has(c.id)
-          );
+          // For sensitive categories: show ALL clusters (they're all hidden behind spoiler)
+          // For normal categories: exclude the top cluster (already shown above)
+          const catClusters = clusters.filter((c) => c.category === cat.id);
+          const remaining = cat.sensitive
+            ? catClusters
+            : catClusters.filter((c) => !topClusterIds.has(c.id));
+
           if (remaining.length === 0) return null;
 
           const isLongReads = cat.id === "long-reads";
 
+          const content = isLongReads ? (
+            <div className="grid gap-3">
+              {remaining.map((cluster) => (
+                <LongReadCard key={cluster.id} cluster={cluster} />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {remaining.map((cluster) => (
+                <NewsCard key={cluster.id} cluster={cluster} />
+              ))}
+            </div>
+          );
+
+          if (cat.sensitive) {
+            return (
+              <SpoilerSection
+                key={cat.id}
+                title={cat.name}
+                clusterCount={remaining.length}
+              >
+                {content}
+              </SpoilerSection>
+            );
+          }
+
           return (
-            <Section
-              key={cat.id}
-              title={cat.name}
-              description={cat.description}
-            >
-              {isLongReads ? (
-                <div className="grid gap-3">
-                  {remaining.map((cluster) => (
-                    <LongReadCard key={cluster.id} cluster={cluster} />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {remaining.map((cluster) => (
-                    <NewsCard key={cluster.id} cluster={cluster} />
-                  ))}
-                </div>
-              )}
+            <Section key={cat.id} title={cat.name} description={cat.description}>
+              {content}
             </Section>
           );
         })}

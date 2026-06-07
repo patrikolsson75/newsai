@@ -50,6 +50,7 @@ export interface UserCategory extends Omit<CategoryConfig, "id"> {
   id: string; // user categories can have arbitrary ids
   enabled: boolean;
   order: number;
+  sensitive?: boolean; // spoiler protection — content hidden until user taps "Visa"
 }
 
 // Union type accepted by fetch/cluster functions

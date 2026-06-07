@@ -350,6 +350,13 @@ function CategoryCard({
           {(cat.rssFeeds?.length ?? 0) > 0 && ` · ${cat.rssFeeds!.length} RSS`}
         </span>
 
+        {/* Spoiler toggle */}
+        {cat.sensitive && (
+          <span className="text-xs bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-sm shrink-0" title="Spoilerskydd aktivt">
+            🔒
+          </span>
+        )}
+
         <button onClick={onToggle} className="text-stone-300 hover:text-stone-600 text-sm shrink-0">
           {expanded ? "▴" : "▾"}
         </button>
@@ -375,6 +382,28 @@ function CategoryCard({
               Kategorin har inte hämtats än. Spara och tryck "Uppdatera" på startsidan.
             </div>
           )}
+
+          {/* Spoiler protection */}
+          <label className="flex items-center justify-between gap-4 py-1 cursor-pointer">
+            <div>
+              <span className="text-xs font-medium text-stone-600">🔒 Spoilerskydd</span>
+              <p className="text-xs text-stone-400 mt-0.5">Döljer kategorin tills du trycker "Visa ändå"</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onUpdate({ sensitive: !cat.sensitive })}
+              className={`rounded-full relative transition-colors shrink-0 ${
+                cat.sensitive ? "bg-stone-800" : "bg-stone-200"
+              }`}
+              style={{ height: "18px", width: "32px" }}
+            >
+              <span
+                className={`absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white transition-transform ${
+                  cat.sensitive ? "translate-x-4" : "translate-x-0.5"
+                }`}
+              />
+            </button>
+          </label>
 
           {/* Name + description */}
           <div className="grid sm:grid-cols-2 gap-3">
