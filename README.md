@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Morgonöversikt – Personlig nyhetsstartsida
 
-## Getting Started
+En personlig digital tidning för IT-arkitekter. Öppna den på morgonen och få en snabb, prioriterad överblick av vad som är viktigt just nu.
 
-First, run the development server:
+## Starta lokalt
 
 ```bash
+cd newsai
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Öppna [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Konfiguration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Kopiera `.env.example` till `.env.local`
+2. Fyll i dina API-nycklar om du vill koppla på riktiga datakällor
+3. Utan nycklar visas mockdata automatiskt
 
-## Learn More
+```bash
+cp .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Struktur
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+  page.tsx          # Startsida med alla sektioner
+  layout.tsx        # HTML-layout och metadata
+  globals.css       # Global CSS
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+components/
+  NewsCard.tsx      # Nyhetskort för kluster
+  LongReadCard.tsx  # Kort för långläsning
+  Section.tsx       # Sektionsomslag med rubrik
 
-## Deploy on Vercel
+lib/
+  types.ts          # TypeScript-typer (Article, StoryCluster, Category)
+  config.ts         # Användarkonfiguration och kategorier
+  ranking.ts        # Rankinglogik för nyhetskluster
+  utils.ts          # Hjälpfunktioner (datum, formatering)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+data/
+  mockClusters.ts   # Mockdata för alla kategorier
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Sektioner
+
+| Sektion | Innehåll |
+|---|---|
+| Läget just nu | De 6 viktigaste klustren just nu, rangordnade |
+| AI och teknik | OpenAI, Microsoft, Copilot, AI-agenter |
+| Arkitektur, information och data | EA, data governance, interoperabilitet |
+| Ekonomi och marknad | Räntor, börs, makroekonomi |
+| Motorsport | Formel 1 och IndyCar |
+| Långläsning att överväga | 3–5 artiklar värda att lägga i läslistan |
+
+## Rankinglogik
+
+Nyhetskluster rankas med en viktad formel:
+
+```
+totalScore =
+  sourceCountScore × 0.35 +
+  freshnessScore   × 0.25 +
+  relevanceScore   × 0.30 +
+  sourceQuality    × 0.10
+```
+
+Fler källor = högre poäng. Nyare nyheter = högre poäng. Trovärdiga källor (Reuters, BBC, Gartner m.fl.) ger bonus.
+
+## Datakällor (version 2, aktivt)
+
+- **AI och teknik**: Hacker News via Algolia API (senaste 48h, flera queries per kategori)
+- **Arkitektur/data**: Hacker News (nischad kategori, faller tillbaka på mockdata vid brist)
+- **Ekonomi**: BBC Business RSS
+- **Motorsport**: BBC Sport F1 RSS
+- **Långläsning**: Kurerade mockartiklar (ersätts i version 3)
+
+Sätt `USE_REAL_NEWS=true` i `.env.local` för att aktivera riktiga nyheter.
+
+## Nästa steg (version 3)
+
+- Lägg till AI-sammanfattning via OpenAI API (bättre summaries än template-text)
+- AI-baserad relevansbedömning per kategori
+- Spara hämtade artiklar i SQLite (historik + snabbare sidladdning)
+- Fler nyhetskällor för ekonomi och arkitektur
+
+## Teknisk stack
+
+- **Next.js 16** med App Router
+- **TypeScript**
+- **Tailwind CSS**
+- SQLite planerat för version 2
+- OpenAI API planerat för version 2
