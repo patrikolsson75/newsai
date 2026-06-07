@@ -72,13 +72,20 @@ export function buildStoryClusters(
   articleGroups: Article[][],
   category: AnyCategory
 ): StoryCluster[] {
+  // Use both the fixed keywords AND the user's search terms for relevance scoring
+  // so articles from custom queries aren't penalised for not matching old defaults
+  const scoringKeywords = [
+    ...(category.keywords ?? []),
+    ...(category.searchTerms ?? []),
+  ];
+
   return articleGroups.map((articles, i) => {
     const sorted = [...articles].sort(
       (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
     const lead = sorted[0];
     const sources = [...new Set(sorted.map((a) => a.source))];
-    const relevanceScore = computeRelevanceScore(articles, category.keywords);
+    const relevanceScore = computeRelevanceScore(articles, scoringKeywords);
 
     const summary =
       sources.length > 1

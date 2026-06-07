@@ -8,7 +8,7 @@ import { readCache, writeCache, clearCache } from "./db";
 import { mockClusters } from "@/data/mockClusters";
 import type { AnyCategory, StoryCluster } from "./types";
 
-const MAX_CLUSTERS_PER_CATEGORY = 4;
+const MAX_CLUSTERS_PER_CATEGORY = 6;
 
 async function fetchAndBuildCategory(
   category: AnyCategory
