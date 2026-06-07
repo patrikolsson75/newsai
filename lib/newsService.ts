@@ -5,6 +5,7 @@ import { buildStoryClusters, clusterArticles } from "./clustering";
 import { rankClusters } from "./ranking";
 import { summarizeClusters, type AiStatus } from "./summarizer";
 import { readCache, writeCache, clearCache } from "./db";
+import { getSourceClicks } from "./clickProfile";
 import { mockClusters } from "@/data/mockClusters";
 import type { AnyCategory, StoryCluster } from "./types";
 
@@ -101,11 +102,14 @@ export async function getNewsClusters(forceRefresh = false): Promise<{
     };
   }
 
-  const { clusters: newsClusters, aiStatus } = await fetchAllNews(forceRefresh);
+  const [{ clusters: newsClusters, aiStatus }, sourceClicks] = await Promise.all([
+    fetchAllNews(forceRefresh),
+    getSourceClicks(),
+  ]);
   const longReads = mockClusters.filter((c) => c.category === "long-reads");
 
   return {
-    clusters: rankClusters([...newsClusters, ...longReads]),
+    clusters: rankClusters([...newsClusters, ...longReads], sourceClicks),
     usingMockData: false,
     aiStatus,
   };

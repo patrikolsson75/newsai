@@ -1,5 +1,6 @@
 import type { StoryCluster } from "@/lib/types";
 import { formatRelativeTime } from "@/lib/utils";
+import { ArticleLink } from "./ArticleLink";
 
 interface NewsCardProps {
   cluster: StoryCluster;
@@ -30,17 +31,18 @@ export function NewsCard({ cluster, variant = "standard" }: NewsCardProps) {
         <span>{cluster.sourceCount} {cluster.sourceCount === 1 ? "källa" : "källor"}</span>
         <span>·</span>
         <span>{formatRelativeTime(cluster.latestPublishedAt)}</span>
-        {cluster.articles.slice(0, 3).map((article, i) => (
+        {cluster.articles.slice(0, 3).map((article) => (
           <span key={article.id} className="flex items-center gap-x-2">
             <span>·</span>
-            <a
+            <ArticleLink
               href={article.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              source={article.source}
+              clusterTitle={cluster.title}
+              categoryId={cluster.category}
               className="text-stone-500 hover:text-stone-800 underline underline-offset-2 transition-colors truncate max-w-[120px]"
             >
               {article.source}
-            </a>
+            </ArticleLink>
           </span>
         ))}
       </div>
